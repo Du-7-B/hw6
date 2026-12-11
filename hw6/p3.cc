@@ -29,14 +29,13 @@ public:
   using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
 private:
-  std::allocator<value_type> alc;
   size_type len;
   pointer ptr;
 
   void clr() {
     if (ptr != nullptr) {
       std::destroy_n(ptr, len);
-      alc.deallocate(ptr, len);
+      std::allocator<value_type>{}.deallocate(ptr, len);
       ptr = nullptr;
       len = 0;
     }
@@ -46,12 +45,12 @@ public:
   Dynarray() : len(0), ptr(nullptr) {}
 
   explicit Dynarray(size_type num)
-      : len(num), ptr(len ? alc.allocate(len) : nullptr) {
+      : len(num), ptr(len ? std::allocator<value_type>{}.allocate(len) : nullptr) {
     try {
       if (len != 0)
         std::uninitialized_value_construct_n(ptr, len);
     } catch (...) {
-      alc.deallocate(ptr, len);
+      std::allocator<value_type>{}.deallocate(ptr, len);
       throw;
     }
   }
@@ -71,12 +70,13 @@ public:
   }
 
   Dynarray(const Dynarray &arr)
-      : len(arr.len), ptr(len ? alc.allocate(len) : nullptr) {
+      : len(arr.len),
+        ptr(len ? std::allocator<value_type>{}.allocate(len) : nullptr) {
     try {
       if (len != 0)
         std::uninitialized_copy(arr.begin(), arr.end(), ptr);
     } catch (...) {
-      alc.deallocate(ptr, len);
+      std::allocator<value_type>{}.deallocate(ptr, len);
       throw;
     }
   }
